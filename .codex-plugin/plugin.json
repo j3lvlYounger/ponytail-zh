@@ -1,6 +1,6 @@
 {
   "name": "ponytail",
-  "version": "5.3.3+zh.3",
+  "version": "5.3.3+zh.4",
   "description": "精简资深开发者模式：选择真正可行的最简单方案，遵循 YAGNI，优先标准库，不添加未要求的抽象。",
   "author": {
     "name": "Dietrich Gebert",
