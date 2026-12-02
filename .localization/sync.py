@@ -160,6 +160,8 @@ def main():
                     if source.is_file() and '__pycache__' not in source.parts:
                         archive.write(source, source.relative_to(stage / 'skills'))
         # Upstream workflows must never run in the mirror. Publish only our controlled sync workflow.
+        for name in ('dependabot.yml', 'dependabot.yaml'):
+            (stage / '.github' / name).unlink(missing_ok=True)
         shutil.rmtree(stage / '.github/workflows', ignore_errors=True)
         (stage / '.github/workflows').mkdir(parents=True)
         shutil.copy2(META / 'sync.yml', stage / '.github/workflows/localize.yml')
