@@ -145,7 +145,7 @@ def main():
             tar.extractall(stage, filter='data')
         base_version = json.loads((stage / '.codex-plugin/plugin.json').read_text(encoding='utf-8'))['version'].split('+')[0]
         revision = state.get('revision', 0) + 1
-        version = f'{base_version}+zh.{revision}'
+        version = f'{base_version}{"." if "-" in base_version else "-"}zh.{revision}'
         localize(stage, translator, config, version)
         if config['plugin'] == 'caveman':
             # Use upstream's generator while its conformance workflow is still present.
