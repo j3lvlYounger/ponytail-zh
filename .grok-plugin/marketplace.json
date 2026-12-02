@@ -1,0 +1,16 @@
+{
+  "name": "ponytail",
+  "description": "AI 代理的精简资深开发者模式。最好的代码，是不必写下的代码。",
+  "owner": {
+    "name": "Dietrich Gebert",
+    "url": "https://github.com/DietrichGebert"
+  },
+  "plugins": [
+    {
+      "name": "ponytail",
+      "description": "选择真正可行的最精简方案。遵循 YAGNI，优先标准库，能一行解决就不写五十行。",
+      "source": "./skills",
+      "category": "productivity"
+    }
+  ]
+}

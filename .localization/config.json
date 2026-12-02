@@ -1,0 +1,10 @@
+{
+  "plugin": "ponytail",
+  "upstream_urls": [
+    "https://github.com/DietrichGebert/ponytail.git",
+    "https://github.com/dietrichgebert/ponytail.git"
+  ],
+  "ref": "main",
+  "mirror_url": "https://github.com/j3lvlYounger/ponytail-zh.git",
+  "display_name": "Ponytail（精简开发）"
+}

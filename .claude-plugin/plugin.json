@@ -1,0 +1,40 @@
+{
+  "name": "ponytail",
+  "version": "5.3.3",
+  "description": "精简资深开发者模式：选择真正可行的最简单方案，遵循 YAGNI，优先标准库，不添加未要求的抽象。",
+  "author": {
+    "name": "Dietrich Gebert",
+    "url": "https://github.com/DietrichGebert"
+  },
+  "hooks": [
+    "./hooks/claude-codex-hooks.json",
+    "./hooks/claude-band.json"
+  ],
+  "types": "./hooks/band/types.d.ts",
+  "userConfig": {
+    "ledger": {
+      "type": "boolean",
+      "title": "任务看板",
+      "description": "每轮结束后，将当前任务的成本、轮次、代理用时、token、复用和测试数据写入 ~/.config/ponytail/band/<project>.csv，供看板展示。",
+      "default": true
+    },
+    "webhookUrl": {
+      "type": "string",
+      "title": "Webhook 地址",
+      "description": "可选：每轮结束后接收任务 JSON 数据的 HTTPS 地址，例如团队看板、n8n 或表格脚本。留空时不会向外发送数据。",
+      "default": ""
+    },
+    "webhookToken": {
+      "type": "string",
+      "title": "Webhook 令牌",
+      "sensitive": true,
+      "description": "可选：作为 Bearer 令牌发送到 Webhook。保存在系统钥匙串中，不写入设置文件或代码仓库。"
+    },
+    "sendNames": {
+      "type": "boolean",
+      "title": "发送任务名称",
+      "default": true,
+      "description": "将任务名称（Claude Code 侧栏标题或首次提示）发送到 Webhook。关闭后，看板不显示任务名称。"
+    }
+  }
+}

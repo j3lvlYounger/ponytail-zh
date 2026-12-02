@@ -1,0 +1,40 @@
+{
+  "name": "ponytail",
+  "version": "5.3.3+zh.3",
+  "description": "精简资深开发者模式：选择真正可行的最简单方案，遵循 YAGNI，优先标准库，不添加未要求的抽象。",
+  "author": {
+    "name": "Dietrich Gebert",
+    "url": "https://github.com/DietrichGebert"
+  },
+  "homepage": "https://github.com/DietrichGebert/ponytail",
+  "repository": "https://github.com/DietrichGebert/ponytail",
+  "license": "MIT",
+  "keywords": [
+    "yagni",
+    "minimalism",
+    "code-review",
+    "productivity"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/claude-codex-hooks.json",
+  "interface": {
+    "displayName": "Ponytail（精简开发）",
+    "shortDescription": "精简资深开发者模式",
+    "longDescription": "遵循 YAGNI，优先标准库和平台原生功能，以最小改动实现正确结果。",
+    "developerName": "Dietrich Gebert",
+    "category": "Productivity",
+    "capabilities": [
+      "Instructions",
+      "Lifecycle hooks"
+    ],
+    "websiteURL": "https://github.com/DietrichGebert/ponytail",
+    "defaultPrompt": [
+      "使用 Ponytail 模式处理此任务。",
+      "检查这份代码差异是否存在过度设计。",
+      "寻找最精简且正确的实现。"
+    ],
+    "brandColor": "#111111",
+    "composerIcon": "./assets/codex-icon.png",
+    "logo": "./assets/logo.png"
+  }
+}
