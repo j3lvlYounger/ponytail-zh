@@ -236,21 +236,109 @@ function updateLedger(file, update) {
   });
 }
 
-function upsertLedger(file, header, key, row) {
-  updateLedger(file, existing => {
-    const rows = existing.split('\n').filter(line => line !== '' && !line.startsWith('key,') && !line.startsWith(`${key},`));
-    return [header, ...rows, row].join('\n') + '\n';
-  });
+// Keep each raw record intact. Quoted task names can span physical lines.
+function ledgerRows(csv) {
+  const rows = [];
+  let start = 0;
+  let quoted = false;
+  for (let i = 0; i <= csv.length; i++) {
+    const c = csv[i];
+    if (c === '"') quoted = !quoted;
+    if (i !== csv.length && (quoted || c !== '\n')) continue;
+    // Old writers left bare CRs in titles. Only CRLF is a record terminator.
+    const end = c === '\n' && csv[i - 1] === '\r' ? i - 1 : i;
+    const row = csv.slice(start, end);
+    if (row && !row.startsWith('key,')) rows.push(row);
+    start = i + 1;
+  }
+  return rows;
 }
+
+function rowKey(row) {
+  if (row.startsWith('"')) return /^"((?:[^"]|"")*)"/.exec(row)?.[1].replace(/""/g, '"') ?? '';
+  return row.split(',', 1)[0];
+}
+
+function matchingRow(rows, key, legacyKey) {
+  return rows.find(r => rowKey(r) === key)
+    ?? (legacyKey !== key ? rows.find(r => rowKey(r) === legacyKey) : undefined);
+}
+
+// The optional last column identifies the usage included when this task was imported.
+function importUsageRef(row) {
+  return row && /^(?:(?:"(?:[^"]|"")*"|[^",]*),){16}(v2\.[a-f0-9]{64}|v1\.[A-Za-z0-9_-]+)$/.exec(row)?.[1];
+}
+
+function upsertLedger(file, header, key, row, legacyKey = key, restoredKey, refreshUsage) {
+  let prepared, expected;
+  for (;;) {
+    let capture;
+    updateLedger(file, existing => {
+      const rows = ledgerRows(existing);
+      const match = matchingRow(rows, key, legacyKey);
+      const storedKey = match ? rowKey(match) : null;
+      if (restoredKey !== undefined && (restoredKey !== storedKey || (match && storedKey !== key))) {
+        throw new Error('the task row changed before it could be restored');
+      }
+      const ref = header.endsWith(',import_usage') && row.endsWith(',') && importUsageRef(match);
+      if (ref && refreshUsage && expected !== match) {
+        capture = match;
+        return null;
+      }
+      const updated = ref ? row + (refreshUsage ? prepared : ref) : row;
+      return [header, ...rows.filter(r => rowKey(r) !== key), updated].join('\n') + '\n';
+    });
+    if (!capture) return;
+    // Read the transcript outside the shared lock. Recheck the exact task row before publishing.
+    expected = capture;
+    prepared = refreshUsage(capture) || importUsageRef(capture);
+  }
+}
+
+function csvField(value) {
+  const s = value == null ? '' : String(value);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+// Claim a legacy row under the writer lock before exposing its counters to a full session ID.
+function readTask({ file, key, legacyKey, claimLegacy }) {
+  let selected = '';
+  function select(csv) {
+    const rows = ledgerRows(csv);
+    const match = matchingRow(rows, key, legacyKey);
+    selected = '';
+    if (!match) return null;
+    const header = csv.split('\n', 1)[0].replace(/\r$/, '');
+    const migrate = claimLegacy && rowKey(match) !== key;
+    const row = migrate ? match.replace(/^(?:"(?:[^"]|"")*"|[^,]*)/, () => csvField(key)) : match;
+    selected = header + '\n' + row;
+    if (!migrate) return null;
+    rows[rows.indexOf(match)] = row;
+    return [header, ...rows, ''].join('\n');
+  }
+  if (claimLegacy) updateLedger(file, select);
+  else select(fs.readFileSync(file, 'utf8'));
+  return selected;
+}
+
+module.exports = { atomicWrite, updateLedger, upsertLedger, ledgerRows, rowKey, csvField, importUsageRef };
 
 if (require.main === module) {
   try {
     const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-    upsertLedger(input.file, input.header, input.key, input.row);
+    if (input.read) process.stdout.write(readTask(input));
+    else {
+      const refresh = input.transcript && (prior => {
+        try { return require('../ponytail-band-import').liveReceipt(input, prior); }
+        catch (e) {
+          // A missing transcript or unavailable receipt must not discard the live turn.
+          process.stderr.write('Keeping prior import receipt: ' + e.message + '\n');
+        }
+      });
+      upsertLedger(input.file, input.header, input.key, input.row, input.legacyKey, input.restoredKey, refresh);
+    }
   } catch (e) {
     process.stderr.write(`${e.message}\n`);
     process.exitCode = 1;
   }
 }
-
-module.exports = { atomicWrite, updateLedger, upsertLedger };

@@ -15,7 +15,7 @@
     "ledger": {
       "type": "boolean",
       "title": "任务看板",
-      "description": "每轮结束后，将当前任务的成本、轮次、代理用时、token、复用和测试数据写入 ~/.config/ponytail/band/<project>.csv，供看板展示。",
+      "description": "每次转弯后更新 ~/.config/ponytail/band/<project>.csv 使用标志或产生费用的会议。",
       "default": true
     },
     "webhookUrl": {
@@ -33,8 +33,8 @@
     "sendNames": {
       "type": "boolean",
       "title": "发送任务名称",
-      "default": true,
-      "description": "将任务名称（Claude Code 侧栏标题或首次提示）发送到 Webhook。关闭后，看板不显示任务名称。"
+      "default": false,
+      "description": "任务默认出现在webhook 板上没有名称 。 打开它送去 Claude Code 边栏标题或第一个提示的第一行。"
     }
   }
 }

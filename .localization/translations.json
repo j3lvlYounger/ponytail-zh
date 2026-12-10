@@ -1,4 +1,5 @@
 {
+  "After each turn, update ~/.config/ponytail/band/<project>.csv for sessions that have used tokens or incurred a cost.": "每次转弯后更新 ~/.config/ponytail/band/<project>.csv 使用标志或产生费用的会议。",
   "After every turn, write this task's row (cost, turns, agent time, tokens, reuse, tests) to ~/.config/ponytail/band/<project>.csv for the board.": "每轮结束后，将当前任务的成本、轮次、代理用时、token、复用和测试数据写入 ~/.config/ponytail/band/<project>.csv，供看板展示。",
   "Build smallest coherent feature slice": "构建最小且完整的功能切片",
   "Caveman": "Caveman",
@@ -49,6 +50,7 @@
   "Switch ponytail intensity level (lite/full/ultra/off)": "切换 Ponytail 强度级别（lite/full/ultra/off）",
   "Talk like caveman. Cut filler. Keep technical details explicit.": "极简表达：删掉套话，清楚保留技术细节。",
   "Task board": "任务看板",
+  "Tasks appear without names on the webhook board by default. Turn this on to send the Claude Code sidebar title or the first line of the first prompt.": "任务默认出现在webhook 板上没有名称 。 打开它送去 Claude Code 边栏标题或第一个提示的第一行。",
   "Tracking caveman mode...": "正在跟踪 Caveman 模式……",
   "Tracking ponytail mode...": "正在跟踪 Ponytail 模式……",
   "Ultra-compressed communication mode. Cut filler. Keep technical accuracy.": "超精简表达模式：删掉套话，保留技术准确性。",
