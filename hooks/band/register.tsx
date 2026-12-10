@@ -5,11 +5,13 @@ import { boardHtml, tasksFrom } from './board'
 import type { Band } from './types'
 import type { Col } from './metrics'
 import {
+  CSV_HEADER,
   GREP_DEFS,
   NO_TOKENS,
   addTokens,
   addedLines,
   callsIn,
+  csvRow,
   defsIn,
   elapsed,
   fmtTokens,
@@ -32,7 +34,6 @@ import {
   testsLabel,
   TITLE_RECORD,
   totalTokens,
-  upsertCsv,
   webhookRequest,
 } from './metrics'
 
@@ -150,6 +151,12 @@ async function ledgerDir($: EngineInterface) {
 }
 
 const ledgerFile = (dir: string, project: string) => `${dir}/${project.replace(/[^\w.-]/g, '_')}.csv`
+export function ledgerWriterPath(moduleUrl: string) {
+  const { hostname, pathname } = new URL('./ledger.js', moduleUrl)
+  const file = decodeURIComponent(pathname)
+  return hostname ? `//${hostname}${file}` : file.replace(/^\/([A-Za-z]:)/, '$1')
+}
+const ledgerWriter = ledgerWriterPath(import.meta.url)
 
 // After every turn: the task's row in a CSV per project, and the same row to a webhook if one is set.
 async function record($: EngineInterface, b: Band, options: Options) {
@@ -158,9 +165,11 @@ async function record($: EngineInterface, b: Band, options: Options) {
   if (options.ledger !== false && b.project !== '') {
     const dir = await ledgerDir($)
     const file = ledgerFile(dir, b.project)
-    const existing = await $.fs.read(file).catch(() => '')
-    // $.fs.write creates the directory: no mkdir, which Windows does not have.
-    await $.fs.write(file, upsertCsv(existing, row))
+    // The engine's fs has no exclusive create. The shared Node writer takes the same
+    // lock as the other band adapters and replaces the ledger atomically.
+    const stdin = JSON.stringify({ file, header: CSV_HEADER, key: row.key, row: csvRow(row) })
+    const written = await $.process.run(['node', ledgerWriter], { stdin })
+    if (written.exitCode !== 0) throw new Error(written.stderr || 'ledger writer failed')
     // The board is a plain file a refresh rereads, so it is rebuilt with every row.
     await writeBoard($, dir)
   }
@@ -199,7 +208,7 @@ async function openBoard($: EngineInterface) {
 
 // Sets the band up for a session (level, project, task row, cost baseline); returns the definitions that exist now.
 async function start($: EngineInterface): Promise<Map<string, string>> {
-  const grep = await $.process.run(['git', 'grep', '--untracked', '-nE', GREP_DEFS]).catch(() => undefined)
+  const grep = await $.process.run(['git', 'grep', '-I', '--untracked', '-nE', GREP_DEFS]).catch(() => undefined)
   const level = await readLevel($)
   const details = (await $.store.get('details')) === true
   const repo = await $.session.repo().catch(() => null)
@@ -313,7 +322,7 @@ export const register: Register = (on, options) => {
     const stillRemoved: string[] = []
     const open: string[] = []
     for (const name of removed) {
-      const grep = await $.process.run(['git', 'grep', '--untracked', '-nw', '-e', name]).catch(() => undefined)
+      const grep = await $.process.run(['git', 'grep', '-I', '--untracked', '-nw', '-e', name]).catch(() => undefined)
       const rows = hits(grep?.stdout ?? '')
       if (rows.some(r => defsIn(r.file, r.text.trimStart()).includes(name))) continue
       const call = new RegExp(`(?<![\\w$])${name.replace(/\$/g, '\\$')}\\s*\\(`)
