@@ -1,0 +1,2 @@
+description = "审查的任务 GitHub PR代码 : PR,然后审查回合,直到什么都没有"
+prompt = "Follow the ponytail-task-to-pr skill (skills/ponytail-task-to-pr/SKILL.md in the ponytail plugin) for the task given after this command, or for the task discussed so far if none is given."
